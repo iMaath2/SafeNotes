@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>SafeNotes - Minhas Anotações</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#">
+            <i class="bi bi-journal-text"></i> SafeNotes
+        </a>
+
+        <div class="d-flex align-items-center text-white">
+            <div class="me-3">
+                <i class="bi bi-person-circle"></i>
+                <span th:text="${username}" class="fw-semibold">Usuário</span>
+            </div>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="btn btn-sm btn-light text-primary fw-bold">
+                    Sair <i class="bi bi-box-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row">
+
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 20px; z-index: 1;">
+                <div class="card-header bg-white border-bottom-0 pt-3">
+                    <h5 class="card-title text-primary"><i class="bi bi-plus-lg"></i> Nova Anotação</h5>
+                </div>
+                <div class="card-body">
+                    <form action="/notes/save" method="post">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold">TÍTULO</label>
+                            <input type="text" name="title" class="form-control" placeholder="Ex: Senhas do Wifi" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold">CONTEÚDO</label>
+                            <textarea name="content" class="form-control" rows="6" placeholder="Pode escrever qualquer coisa..." required></textarea>
+                            <div class="form-text text-muted" style="font-size: 0.8rem;">
+                                * Aceitamos formatação HTML simples.
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">
+                            <i class="bi bi-save"></i> Salvar Nota
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <h4 class="mb-3 text-secondary border-bottom pb-2">
+                <i class="bi bi-collection"></i> Suas Notas
+            </h4>
+
+            <div th:if="${notes.empty}" class="text-center py-5 text-muted">
+                <i class="bi bi-clipboard-x display-1"></i>
+                <p class="mt-3">Você ainda não tem notas. Crie a primeira ao lado!</p>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6" th:each="note : ${notes}">
+                    <div class="card h-100 shadow-sm border-0 note-card position-relative">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title text-dark fw-bold text-truncate" style="max-width: 85%;" th:text="${note.title}">
+                                    Título da Nota
+                                </h5>
+                                <i class="bi bi-file-text text-muted"></i>
+                            </div>
+
+                            <p class="card-text text-muted small flex-grow-1" style="overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">
+
+                                <span th:text="${note.content}">Preview do conteúdo...</span>
+                            </p>
+
+                            <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center">
+                                <a th:href="@{/notes/view/{id}(id=${note.id})}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                    Ler <i class="bi bi-arrow-right"></i>
+                                </a>
+
+                                <a th:href="@{/notes/delete/{id}(id=${note.id})}"
+                                   class="text-danger text-decoration-none small"
+                                   onclick="return confirm('Tem certeza que deseja apagar esta nota?');">
+                                    <i class="bi bi-trash"></i> Apagar
+                                </a>
+                            </div>
+                        </div>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary"
+                              style="font-size: 0.6rem;"
+                              th:text="${'ID:' + note.id}">
+                            </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
